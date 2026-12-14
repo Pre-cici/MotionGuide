@@ -1,0 +1,10 @@
+# @package _global_
+algo:
+  method: rl
+  teacher_weight: 0.1
+training:
+  log_dir: runs/${hydra:runtime.choices.experiment}_seed${algo.seed}
+env:
+  commands:
+    motion:
+      reward_profile: command_aware

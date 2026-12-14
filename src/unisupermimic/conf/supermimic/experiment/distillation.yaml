@@ -1,0 +1,5 @@
+# @package _global_
+algo:
+  method: distillation
+training:
+  log_dir: runs/${hydra:runtime.choices.experiment}_seed${algo.seed}

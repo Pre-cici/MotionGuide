@@ -1,0 +1,11 @@
+# @package _global_
+algo:
+  method: rl
+  amp_prior: true
+training:
+  freeze_motion: true
+  log_dir: runs/${hydra:runtime.choices.experiment}_seed${algo.seed}
+env:
+  commands:
+    motion:
+      reward_profile: command_aware

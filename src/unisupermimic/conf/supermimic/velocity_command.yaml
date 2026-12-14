@@ -1,0 +1,104 @@
+# @package _global_
+# Velocity Command training: base settings plus multi-interface methods.
+# Experiment groups live in experiment/ and only override their differences.
+defaults:
+  - task: g1_super_mimic/mjwarp
+  - _self_
+  - optional experiment: null
+  - override hydra/job_logging: console
+
+algo:
+  algo: velocity
+  algo_log_name: velocity
+  method: rl
+  collect_steps: 2
+  velocity_weight: 1.0
+  horizon: 32
+  seed: 0
+  num_envs: 2048
+  motion_num_envs: 2048
+  iterations: 2000
+  buffer_steps: 256
+  utd: 0.4
+  goal_frames: 10
+  hist: 10
+  z_dim: 32
+  wm_hidden: [2048, 2048, 2048]
+  wm_structured: false
+  policy_hidden: [2048, 1024, 512, 256]
+  critic_hidden: [256, 128]
+  wm_window: 8
+  wm_batches: 10
+  wm_batch: 256
+  pi_batch: 2048
+  lr: 4.0e-4
+  pi_opt: adam
+  wm_opt: muon
+  no_sync: false
+  pi_ema: 0.0
+  gamma: 0.99
+  lam: 0.95
+  action_noise: 0.1
+  critic_epochs: 5
+  critic_minibatches: 4
+  no_critic: false
+  warmup_steps: 64
+  wm_only_iters: 0
+  lr_decay_iters: 250000
+  log_every: 10
+  amp: none
+  compile: false
+  test_hidden_dims: null
+  encoder_hidden: [256, 256]
+  alignment_weight: 0.1
+  teacher_weight: 0.0
+  amp_prior: false
+  amp_dir: data/lafan1_amp_main
+  amp_weight: 1.0
+  amp_hidden: [1024, 512]
+  amp_batch: 2048
+  amp_lr: 1.0e-4
+  amp_weight_decay: 1.0e-4
+  amp_steps: 1
+  finetune_wm: false
+  wm_finetune_lr: 1.0e-5
+
+training:
+  task_name: G1SuperMimicVelocity
+  source_checkpoint: runs/lafan1_ckpt_012000.pt
+  log_dir: runs/smoke/velocity_command
+  resume_checkpoint: null
+  warm_start_checkpoint: null
+  freeze_motion: false
+  checkpoint_interval: 500
+
+env:
+  auto_reset: true
+  commands:
+    motion:
+      _target_: unisupermimic.tasks.velocity_tracking.g1.supermimic.manager_terms.VelocityCommandCfg
+      schema: heading_upright
+      reward_profile: baseline
+      heading_weight: 0.0
+      command_period: 250
+      reference_probability: 0.5
+      command_low: [-1.5, -1.32, -3.35]
+      command_high: [2.0, 1.32, 3.35]
+      max_episode_steps: 1000
+  terminations:
+    hard:
+      func: unisupermimic.tasks.velocity_tracking.g1.supermimic.manager_terms.velocity_termination
+    clip_end:
+      func: unisupermimic.tasks.velocity_tracking.g1.supermimic.manager_terms.velocity_clip_end
+
+reward:
+  tracking:
+    func: unisupermimic.tasks.velocity_tracking.g1.supermimic.manager_terms.velocity_reward
+    params: {command_name: motion}
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job:
+    chdir: false
