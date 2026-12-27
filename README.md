@@ -14,6 +14,8 @@ On two continuous command sequences, MotionGuide reduced mean path error from **
 
 ## Method
 
+A velocity command tells the robot how fast to move and turn, but leaves the choice of joint movements open. During training, a world model predicts how the student would move under that command. A frozen motion tracker uses the next ten predicted frames as a reference and gives the student a target action for the current step. At deployment, the student acts directly on recent observations and the velocity command.
+
 ![The velocity student predicts a motion through the world model. The frozen teacher tracks it and supplies an action target.](assets/motion_teacher.png)
 
 [Method and equations](docs/method.md) · [中文方法说明](docs/method.zh-CN.md)
