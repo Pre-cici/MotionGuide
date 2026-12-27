@@ -4,9 +4,11 @@
 
 MotionGuide trains a simulated Unitree G1 to walk, run, sidestep and turn in response to forward speed, lateral speed and yaw rate commands. During training, a pretrained motion tracker uses the robot's predicted movement to guide its next action. At inference, the velocity policy controls 29 joints at 50 Hz in a single forward pass.
 
-![MotionGuide in MuJoCo, walking, running, sidestepping and turning](assets/demo.gif)
+[![Distillation, RL, AMP and MotionGuide following the same velocity commands in MuJoCo](assets/comparison.webp)](https://raw.githubusercontent.com/Pre-cici/MotionGuide/main/assets/comparison.mp4)
 
-[Quick start](#quick-start) · [Weights](https://github.com/Pre-cici/MotionGuide/releases/tag/v0.1.0) · [Method](#method) · [Results](#results) · [Reproduction](docs/experiments.md#reproduction) · [Comparison video](assets/comparison.mp4)
+Distillation, RL, AMP and MotionGuide (bottom right) follow the same commands. [Download the full-resolution comparison (35 s, MP4)](https://raw.githubusercontent.com/Pre-cici/MotionGuide/main/assets/comparison.mp4)
+
+[Quick start](#quick-start) · [Weights](https://github.com/Pre-cici/MotionGuide/releases/tag/v0.1.0) · [Method](#method) · [Results](#results) · [Reproduction](docs/experiments.md#reproduction)
 
 On two continuous command sequences, MotionGuide reduced mean path error from **0.730 m to 0.477 m** compared with direct reinforcement learning. The same controller also completed **40 of 40** whole-body motion tracking windows.
 
