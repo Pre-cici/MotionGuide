@@ -6,7 +6,7 @@ MotionGuide trains a simulated Unitree G1 to walk, run, sidestep and turn in res
 
 ![MotionGuide in MuJoCo, walking, running, sidestepping and turning](assets/demo.gif)
 
-[Quick start](#quick-start) · [Method](#method) · [Results](#results) · [Reproduction](docs/experiments.md#reproduction) · [Comparison video](assets/comparison.mp4)
+[Quick start](#quick-start) · [Weights](https://github.com/Pre-cici/MotionGuide/releases/tag/v0.1.0) · [Method](#method) · [Results](#results) · [Reproduction](docs/experiments.md#reproduction) · [Comparison video](assets/comparison.mp4)
 
 On two continuous command sequences, MotionGuide reduced mean path error from **0.730 m to 0.477 m** compared with direct reinforcement learning. The same controller also completed **40 of 40** whole-body motion tracking windows.
 
@@ -34,9 +34,9 @@ MotionGuide integrates the commanded yaw rate from the initial heading. The acto
 
 ## Quick start
 
-Use Python 3.10–3.13 and [uv](https://docs.astral.sh/uv/). The local example uses MuJoCo. Full training uses MJWarp on an NVIDIA GPU with CUDA.
+Use Python 3.10–3.13 and [uv](https://docs.astral.sh/uv/). You can run the released policies locally in MuJoCo on CPU. Full training uses MJWarp on an NVIDIA GPU with CUDA.
 
-### Install and prepare the training data
+### Install and prepare the assets
 
 ```bash
 git clone https://github.com/Pre-cici/MotionGuide.git
@@ -44,11 +44,45 @@ cd MotionGuide
 uv sync --locked
 uv run tools/prepare_supermimic_assets.py
 mkdir -p runs
+```
+
+The asset tool prepares the G1 model and 40 retargeted LAFAN1 motions. UniLab downloads additional robot assets on first use.
+
+### Run the released policy
+
+```bash
+curl -fL --retry 3 -o runs/motionguide.zip \
+  https://github.com/Pre-cici/MotionGuide/releases/download/v0.1.0/motionguide.zip
+unzip -n runs/motionguide.zip -d runs
+./scripts/launch_viewer.sh runs/motionguide --port 8080
+```
+
+Open [the viewer](http://127.0.0.1:8080) and select **Velocity Command** to drive the student. To evaluate the same policy without a browser, run the following command from the repository root.
+
+```bash
+uv run unisupermimic-eval-velocity --run-dir runs/motionguide --backend mujoco \
+  --commands '0.7,0,0;0,0.35,0;1.8,0,0.55' --output eval/motionguide.json
+```
+
+| Inference weights | Training updates | Download |
+| --- | ---: | --- |
+| MotionGuide | 2,000 | [motionguide.zip](https://github.com/Pre-cici/MotionGuide/releases/download/v0.1.0/motionguide.zip) |
+| RL | 2,000 | [rl.zip](https://github.com/Pre-cici/MotionGuide/releases/download/v0.1.0/rl.zip) |
+| AMP | 2,000 | [amp.zip](https://github.com/Pre-cici/MotionGuide/releases/download/v0.1.0/amp.zip) |
+| Distillation | 2,000 | [distillation.zip](https://github.com/Pre-cici/MotionGuide/releases/download/v0.1.0/distillation.zip) |
+
+Each archive contains `last.pt`, `run_config.json` and the weight license and attribution. Use an empty destination for each policy. The inference packages omit optimizer and critic states. [SHA-256 checksums](https://github.com/Pre-cici/MotionGuide/releases/download/v0.1.0/SHA256SUMS) · [Compare all four policies](docs/experiments.md#evaluate-the-released-policies)
+
+## Training
+
+### Download the pretrained tracker
+
+```bash
 curl -fL --retry 3 -o runs/lafan1_ckpt_012000.pt \
   https://github.com/Motphys/Uni-SuperMimic/releases/download/checkpoints-v1/lafan1_ckpt_012000.pt
 ```
 
-The asset tool prepares the G1 model and 40 retargeted LAFAN1 motions. UniLab downloads additional robot assets on first use. The [Uni-SuperMimic checkpoint](https://github.com/Motphys/Uni-SuperMimic/releases/tag/checkpoints-v1) initializes the motion policy, teacher and world model. The training commands below produce the velocity controller.
+The [Uni-SuperMimic checkpoint](https://github.com/Motphys/Uni-SuperMimic/releases/tag/checkpoints-v1) initializes the motion policy, teacher and world model. It also provides the reference tracker for the four-policy comparison.
 
 ### Run two local updates
 
@@ -70,8 +104,8 @@ Each triple gives forward and lateral speed in m/s and yaw rate in rad/s. The ev
 ### Train and inspect MotionGuide
 
 ```bash
-./scripts/train.sh experiment=motionguide algo.seed=0 training.log_dir=runs/motionguide
-./scripts/launch_viewer.sh runs/motionguide --port 8080
+./scripts/train.sh experiment=motionguide algo.seed=0 training.log_dir=runs/motionguide_local
+./scripts/launch_viewer.sh runs/motionguide_local --port 8080
 ```
 
 The [MotionGuide preset](src/unisupermimic/conf/supermimic/experiment/motionguide.yaml) enables both motion guidance and heading correction. It runs [2,000 updates with 2,048 environments per interface](src/unisupermimic/conf/supermimic/velocity_command.yaml). Keep `last.pt` and `run_config.json` together. Open [the viewer](http://127.0.0.1:8080) and select **Velocity Command** to drive the student.
@@ -120,4 +154,4 @@ For tests that only need the G1 model, run `uv run tools/prepare_supermimic_asse
 - [DeepMimic](https://doi.org/10.1145/3197517.3201311) and [AMP](https://doi.org/10.1145/3450626.3459670) provide background on reference tracking and adversarial motion priors. [HOVER](https://arxiv.org/abs/2410.21229) studies humanoid control across command interfaces.
 - [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) provides the motion data. The asset tool uses the [G1 retargeting](https://huggingface.co/datasets/lvhaidong/LAFAN1_Retargeting_Dataset).
 
-Code is distributed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) and [third-party licenses](LICENSES/) for attribution. Downloaded models and datasets retain their own terms.
+Code is distributed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) and [third-party licenses](LICENSES/) for attribution. The inference packages include the [upstream weight terms](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/LICENSE), including the restrictions in Section 2. LAFAN1 is distributed separately under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).

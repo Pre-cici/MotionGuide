@@ -61,7 +61,30 @@ The lower right panel shows the effect during the running turn at 12–16 s. Wit
 
 ## Reproduction
 
-Complete the [installation and data preparation](../README.md#quick-start). Run the following commands from the repository root. If you trained `runs/motionguide` in the quick start, skip the last training command.
+Start with [installation and asset preparation](../README.md#install-and-prepare-the-assets) and [download the pretrained tracker](../README.md#download-the-pretrained-tracker) for the motion reference. Run the commands from the repository root.
+
+### Evaluate the released policies
+
+The following commands download the four inference packages and verify their checksums. Use a fresh checkout or keep `runs/{distillation,rl,amp,motionguide}` available for the release. `unzip -n` preserves any files already present.
+
+```bash
+base=https://github.com/Pre-cici/MotionGuide/releases/download/v0.1.0
+for file in motionguide.zip rl.zip amp.zip distillation.zip SHA256SUMS; do
+  curl -fL --retry 3 -o "runs/$file" "$base/$file" || exit 1
+done
+(cd runs && shasum -a 256 -c SHA256SUMS) || exit 1
+for policy in motionguide rl amp distillation; do
+  unzip -n "runs/$policy.zip" -d runs
+done
+bash scripts/compare.sh main
+uv run python -m tools.experiments.plot_command_response
+```
+
+The component ablation also needs the guidance-only policy. Train `experiment=rl_teacher` in `runs/guidance` using the command below, then run `bash scripts/compare.sh components` and repeat the plotting command.
+
+### Train all policies
+
+Use new run directories for training. The following commands assume a fresh `runs/` directory containing only the pretrained tracker. The training launcher preserves existing run directories.
 
 ```bash
 uv run python -m tools.experiments.prepare_amp restore
