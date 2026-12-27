@@ -136,10 +136,12 @@ uv run pytest -q
 
 For tests that only need the G1 model, run `uv run tools/prepare_supermimic_assets.py --robot-only` after installation.
 
-## Related work and credits
+## Acknowledgments
 
-- [SuperMimic](https://supermimic.github.io/) introduces the differentiable world model and motion tracking framework. MotionGuide builds on the [Apache-2.0 revision of Uni-SuperMimic](https://github.com/Motphys/Uni-SuperMimic/tree/d78a5e2bc26ee26c3a94ae10418b7fb9018836ee) and uses [UniLab](https://pypi.org/project/unilab/) for simulation.
-- [DeepMimic](https://doi.org/10.1145/3197517.3201311) and [AMP](https://doi.org/10.1145/3450626.3459670) provide background on reference tracking and adversarial motion priors. [HOVER](https://arxiv.org/abs/2410.21229) studies humanoid control across command interfaces.
-- [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) provides the motion data. The asset tool uses the [G1 retargeting](https://huggingface.co/datasets/lvhaidong/LAFAN1_Retargeting_Dataset).
+We thank the [Uni-SuperMimic contributors](https://github.com/Motphys/Uni-SuperMimic/tree/d78a5e2bc26ee26c3a94ae10418b7fb9018836ee) for sharing the training code and pretrained motion tracker we built on, and the [UniLab team](https://pypi.org/project/unilab/) for the simulation framework.
+
+We also thank Chong Zhang and the SuperMimic team at ETH Zurich for `supermimic_vibed`, the reference implementation that guided Uni-SuperMimic, and Yuxi Liu for `SuperMimic-Reproduced`, from which Uni-SuperMimic adapted the BONES-SEED data pipeline.
+
+## License
 
 Code is distributed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) and [third-party licenses](LICENSES/) for attribution. The inference packages include the [upstream weight terms](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/LICENSE), including the restrictions in Section 2. LAFAN1 is distributed separately under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
