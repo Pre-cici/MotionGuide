@@ -138,9 +138,12 @@ For tests that only need the G1 model, run `uv run tools/prepare_supermimic_asse
 
 ## Acknowledgments
 
-We thank the [Uni-SuperMimic contributors](https://github.com/Motphys/Uni-SuperMimic/tree/d78a5e2bc26ee26c3a94ae10418b7fb9018836ee) for sharing the training code and pretrained motion tracker we built on, and the [UniLab team](https://pypi.org/project/unilab/) for the simulation framework.
+We thank the teams who shared the code, models and motion data used in MotionGuide.
 
-We also thank Chong Zhang and the SuperMimic team at ETH Zurich for `supermimic_vibed`, the reference implementation that guided Uni-SuperMimic, and Yuxi Liu for `SuperMimic-Reproduced`, from which Uni-SuperMimic adapted the BONES-SEED data pipeline.
+- [Uni-SuperMimic](https://github.com/Motphys/Uni-SuperMimic) provided the training code and pretrained motion tracker that MotionGuide builds on.
+- The [SuperMimic authors](https://github.com/HybridRobotics/supermimic) released the official implementation of whole-body motion tracking with a differentiable world model.
+- Ubisoft La Forge released [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset). We used the [motions retargeted to the Unitree G1](https://huggingface.co/datasets/lvhaidong/LAFAN1_Retargeting_Dataset) for training and evaluation.
+- The [Unitree RL Lab](https://github.com/unitreerobotics/unitree_rl_lab) team's [G1 velocity tracking task](https://github.com/unitreerobotics/unitree_rl_lab/blob/main/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/robots/g1/29dof/velocity_env_cfg.py) served as a reference for our velocity controller.
 
 ## License
 
