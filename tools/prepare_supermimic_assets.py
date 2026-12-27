@@ -2,7 +2,7 @@
 """Download and validate the G1 SuperMimic motion and MJCF assets.
 
 Run from any working directory with:
-    uv run scripts/tools/prepare_supermimic_assets.py
+    uv run tools/prepare_supermimic_assets.py
 
 Use --validate-only to check an existing local asset installation without network access.
 """

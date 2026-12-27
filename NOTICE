@@ -1,7 +1,7 @@
 MotionGuide
 
-This distribution incorporates code from Motphys/Uni-SuperMimic
-(https://github.com/Motphys/Uni-SuperMimic), licensed under Apache-2.0.
+This distribution incorporates code licensed under Apache-2.0 from
+https://github.com/Motphys/Uni-SuperMimic/tree/d78a5e2bc26ee26c3a94ae10418b7fb9018836ee
 Changes include multi-interface training, predictive motion teacher guidance,
 heading feedback, comparison tools, and packaging. Original notices follow.
 

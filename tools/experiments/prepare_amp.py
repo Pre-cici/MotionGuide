@@ -662,14 +662,57 @@ def review_main() -> None:
             env.backend.close()
 
 
+def restore_clips() -> None:
+    parser = argparse.ArgumentParser(description="Rebuild the reviewed AMP clips from LAFAN1")
+    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--output", type=Path, default=Path("data/lafan1_amp_main"))
+    args = parser.parse_args()
+    selection = json.loads(Path(__file__).with_name("amp_clips.json").read_text())
+    clips = []
+    contents = {}
+    for name, expected in selection.items():
+        source, start, end = Path(name).stem.rsplit("_", 2)
+        raw = (args.source / f"{source}.csv").read_bytes()
+        frames = [
+            line for line in raw.splitlines() if line.strip() and not line.lstrip().startswith(b"#")
+        ]
+        data = b"\n".join(frames[int(start) : int(end)]) + b"\n"
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError(f"LAFAN1 frame mismatch for {name}")
+        contents[name] = data
+        clips.append(
+            dict(
+                file=name,
+                label=Path(name).parent.name,
+                source=f"{source}.csv",
+                start_frame=int(start),
+                end_frame_exclusive=int(end),
+            )
+        )
+    args.output.mkdir(parents=True)
+    for name, data in contents.items():
+        path = args.output / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(data)
+    counts = Counter(clip["label"] for clip in clips)
+    manifest = json.dumps(dict(source_fps=FPS, counts=counts, clips=clips), indent=2).encode()
+    (args.output / "manifest.json").write_bytes(manifest)
+    digest = hashlib.sha256(manifest).hexdigest()
+    with (args.output / "review.jsonl").open("w") as log:
+        for name in selection:
+            print(json.dumps(dict(file=name, decision="accept", manifest_sha256=digest)), file=log)
+    print(f"Restored {len(clips)} clips in {args.output}")
+
+
 def main() -> None:
     import sys
 
     argv = list(sys.argv)
-    if len(argv) < 2 or argv[1] not in ("extract", "review"):
-        raise SystemExit("usage: prepare_amp.py {extract|review} [options ...]")
+    commands = {"extract": extract_main, "review": review_main, "restore": restore_clips}
+    if len(argv) < 2 or argv[1] not in commands:
+        raise SystemExit("usage: prepare_amp.py {restore|extract|review} [options ...]")
     sys.argv = argv[:1] + argv[2:]
-    (extract_main if argv[1] == "extract" else review_main)()
+    commands[argv[1]]()
 
 
 if __name__ == "__main__":

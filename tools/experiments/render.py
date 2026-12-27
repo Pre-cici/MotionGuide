@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 from unilab.base.config_adapter import create_env
 from unilab.training import ensure_registries
 
+from tools.experiments.method_names import display_name
 from tools.experiments.viewer import append_history, load_takeover, predict_velocity_future
 from unisupermimic.rl.algos.supermimic import networks
 from unisupermimic.rl.algos.supermimic.geometry import unflatten_state
@@ -610,7 +611,7 @@ def panel_text(draw, x, y, track, row, fonts, size, position_error=None):
     draw.rectangle((x, y, x + width - 1, y + header - 1), fill=PAPER)
     draw.line((x, y + header - 1, x + width - 1, y + header - 1), fill=RULE)
     labels = track.label.split(" | ", maxsplit=1)
-    draw.text((x + 16, y + header // 10), labels[0], font=title, fill=INK)
+    draw.text((x + 16, y + header // 10), display_name(labels[0]), font=title, fill=INK)
     if position_error is not None:
         draw.text(
             (x + width - 16, detail_y),
@@ -777,6 +778,9 @@ def write_video(
             aspect = renderer.width / renderer.height
             phase_commands = {}
             if clean_captions:
+                captions = {track.label: display_name(track.label) for track in scene.tracks}
+                if set(captions) == {"RL", "RL + Motion Guidance", "Ours"}:
+                    captions["Ours"] = "RL + Motion Guidance + Heading"
                 camera, frame_height_m = comparison_camera(scene, aspect)
                 phases = next(phases for name, phases in VELOCITY_CASES if name == scene.title)
                 phase_end = 0
@@ -875,7 +879,9 @@ def write_video(
                             width,
                             readout_font,
                         )
-                        label = f"{track.label}   ·   {row.end}" if row.end else track.label
+                        label = captions[track.label]
+                        if row.end:
+                            label = f"{label}   ·   {row.end}"
                         draw.text(
                             (x + width // 2, y + height - header // 2),
                             label,

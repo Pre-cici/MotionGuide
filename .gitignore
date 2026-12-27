@@ -39,6 +39,7 @@ archive/
 *.npz
 *.npy
 *.mp4
+!/assets/*.mp4
 *.zip
 *.tar.gz
 wandb/

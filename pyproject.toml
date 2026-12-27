@@ -23,7 +23,12 @@ dependencies = [
     "imageio[ffmpeg]>=2.37",
     "mujoco~=3.11.0",
     "pillow>=10",
+    "matplotlib>=3.9",
 ]
+
+[project.urls]
+Repository = "https://github.com/Pre-cici/MotionGuide"
+Issues = "https://github.com/Pre-cici/MotionGuide/issues"
 
 [project.scripts]
 unisupermimic-train = "unisupermimic.scripts.train_supermimic:hydra_main"

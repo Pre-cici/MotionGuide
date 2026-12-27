@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - rl_teacher
+  - _self_
+
+env:
+  commands:
+    motion:
+      heading_weight: 2.0
