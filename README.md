@@ -14,25 +14,9 @@ On two continuous command sequences, MotionGuide reduced mean path error from **
 
 ## Method
 
-### Motion Guidance
-
-A motion tracker needs a reference trajectory. A command such as “run at 1.8 m/s while turning at 0.55 rad/s” leaves the joint motion unspecified. MotionGuide uses the student's own predictions as the reference, so the tracker can supervise commands sampled independently of recorded clips.
-
 ![The velocity student predicts a motion through the world model. The frozen teacher tracks it and supplies an action target.](assets/motion_teacher.png)
 
-A frozen world model rolls out the student policy for 32 steps. At each valid step, the tracker sees the next ten predicted frames and returns a target for the **current** action. The student learns to match this target while optimizing velocity tracking. Gradients stop at the teacher target.
-
-The velocity and motion encoders share an action decoder. Motion tracking updates the motion encoder and decoder. Velocity gradients pass through the decoder to train the velocity encoder. The resulting policy supports both velocity commands and whole-body reference tracking.
-
-### Heading correction
-
-A robot can match its commanded forward speed while facing a few degrees off course. Even after the yaw rate returns to zero, that offset keeps pushing the robot away from the intended path.
-
-![A persistent yaw offset causes drift. Heading feedback steers the robot back to the commanded direction.](assets/heading_feedback.png)
-
-MotionGuide integrates the commanded yaw rate from the initial heading. The actor and critic observe the difference between the target and actual headings, and the reward penalizes this angular error. In the last two seconds of the running turn, adding heading feedback reduced mean absolute heading error from **47.6° to 5.9°**.
-
-[Method and equations](docs/method.md) · [中文方法说明](docs/method.zh-CN.md) · [Component ablation](docs/experiments.md#component-ablation)
+[Method and equations](docs/method.md) · [中文方法说明](docs/method.zh-CN.md)
 
 ## Quick start
 
